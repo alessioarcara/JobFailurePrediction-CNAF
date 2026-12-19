@@ -183,5 +183,3 @@ The code is released under the [MIT License](LICENSE). The data belongs to INFN-
   notebook 04 holds an earlier one. [notebooks/README.md](notebooks/README.md#differenze-rispetto-alla-tesi)
   lists the differences.
 - Only the first-hour XGBoost classifier is saved.
-- The LaTeX source does not compile, because four figures were never committed. The PDF is
-  complete.
