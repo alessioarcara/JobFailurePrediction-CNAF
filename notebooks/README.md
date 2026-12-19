@@ -31,6 +31,8 @@ dell'ultimo commit, che non è la configurazione finale.
 - **t-test** (notebook 05): ci sono solo i cinque F1 di settembre 2021, scritti a mano. Il codice
   del classificatore dummy e della nested cross-validation non è nella repository, e manca il
   confronto sul 2023.
+- **RAPIDS** (notebook 01): il conteggio delle parole nei nomi dei job usa `cudf`, che l'extra
+  `notebooks` non installa.
 - **Etichetta zombie**: la tesi indica 7 giorni per i job local; il codice li etichetta quando
   entrano nel settimo giorno, cioè oltre i 6 giorni di esecuzione.
 

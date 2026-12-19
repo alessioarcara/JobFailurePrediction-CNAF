@@ -37,14 +37,15 @@ Most jobs end within a day (the scale is logarithmic). A few thousand are still 
 five days: among them, the jobs that stop only when they hit the timeout. Chapter 2 of the thesis and
 [notebook 01](notebooks/01_exploratory_analysis.ipynb) explore the database.
 
-### 2. Zombies look alike
+### 2. Some zombies stand apart from normal jobs
 
-<img src="thesis/images/tsne_zombiejobs.png" alt="t-SNE of the zombie jobs of 2021, coloured by queue" width="560"/>
+<img src="thesis/images/tsne_sep2021.png" alt="t-SNE of the ATLAS jobs of September 2021: normal jobs in blue, zombies in red" width="560"/>
 
-A t-SNE projection of the zombie jobs of 2021, coloured by queue: they gather in a few clusters,
-which suggests a model can learn their shape.
-[Notebook 03](notebooks/03_timevae_data_augmentation.ipynb) trains a variational autoencoder on
-these jobs to generate synthetic ones.
+Each dot is an ATLAS job of September 2021, placed by t-SNE so that jobs with similar resource
+usage sit close together. Normal jobs are blue, zombies red. Part of the zombies gather in
+clusters of their own, at the bottom right: those are the ones a classifier can catch. The rest
+are mixed with normal jobs, and those are the ones it will miss. This picture is why the first
+experiment was run on ATLAS.
 
 ### 3. A classifier flags them early
 
@@ -169,20 +170,12 @@ jobs that started in that window. Users and worker nodes are replaced by pseudon
 
 ## Limits
 
-- The notebooks are a record of the experiments, not a pipeline: they were run cell by cell over
-  several months, and the older ones call earlier versions of the helpers in `jobzombie`. They
-  were tidied without being run again.
-- **The thesis is the reference for the 24-hour results.** The final configuration was never
-  committed. Notebook 04 holds an earlier one: a Transformer with 2 heads, 2 blocks and 32 units
-  where the thesis reports 4 heads, 1 block and 96 units, GRU layers where the thesis says LSTM,
-  and a test set of 21–28 April 2023 where the thesis uses a holdout of 13–31 March. Its saved
-  outputs therefore differ from the tables of the thesis.
-- The code that ran the dummy classifier and the nested cross-validation behind the t-tests is
-  not here: notebook 05 only holds the five F1 scores of September 2021, typed in.
-- The LaTeX source does not compile as it is: four figures it includes (`nested_cv`,
-  `periodical_retraining`, `sep2021_feature_importances`, `sep2021_reconstruction_error`) were
-  never committed. The PDF is complete.
-- Nothing can be retrained without the database.
-- Only the first-hour XGBoost classifier is saved. The 24-hour models of the thesis are not.
-- Notebook 01 uses RAPIDS (`cudf`) to count the words in the job names, which the `notebooks`
-  extra does not install.
+- Nothing here can be retrained or re-run without the CNAF database, except the [demo](#try-it).
+- The notebooks are a record of the experiments, not a pipeline. They were tidied without being
+  run again.
+- For the 24-hour results, trust the thesis: the final configuration was never committed, and
+  notebook 04 holds an earlier one. [notebooks/README.md](notebooks/README.md#differenze-rispetto-alla-tesi)
+  lists the differences.
+- Only the first-hour XGBoost classifier is saved.
+- The LaTeX source does not compile, because four figures were never committed. The PDF is
+  complete.
