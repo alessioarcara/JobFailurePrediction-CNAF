@@ -1,8 +1,8 @@
 # Il database del CNAF e gli snapshot
 
 Cosa leggono le query di [`jobzombie/queries.py`](../jobzombie/queries.py) e com'è fatto il file
-che legge il predittore. Ricavato dagli appunti presi durante il tirocinio, i cui originali sono
-in [`internship/`](internship). Un `?` indica una colonna il cui significato non è mai stato
+che legge il predittore. Ricavato dagli appunti presi durante il tirocinio; gli altri appunti sono
+in [internship.md](internship.md). Un `?` indica una colonna il cui significato non è mai stato
 documentato.
 
 Sono stati usati due database: `htm`, con i dati del 2021, e `htmnew`, con i dati dal 13 marzo al
