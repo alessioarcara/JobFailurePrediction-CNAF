@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previsione di job zombie in sistemi HTC</title>
+<meta name="description" content="Machine Learning e Deep Learning per riconoscere in poche ore i job che resteranno bloccati per giorni nella farm di calcolo dell'INFN-CNAF. Tesi di laurea, Università di Bologna.">
+<meta property="og:title" content="Previsione di job zombie in sistemi HTC">
+<meta property="og:description" content="Riconoscere in poche ore i job che resteranno bloccati per giorni nella farm di calcolo dell'INFN-CNAF.">
+<meta property="og:image" content="https://alessioarcara.github.io/JobFailurePrediction-CNAF/img/ram_utilization.png">
+<style>
+:root {
+  --bg: #fbfaf8; --surface: #ffffff; --ink: #1b1b1f; --muted: #5d5d66; --line: #e4e2dd;
+  --accent: #c2342b; --accent-soft: #fbeceb; --code-bg: #17171b; --code-ink: #e9e7e2;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #131316; --surface: #1c1c21; --ink: #efeeea; --muted: #a3a3ad; --line: #2f2f37;
+          --accent: #f0736a; --accent-soft: #33201f; --code-bg: #0c0c0f; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+header.wrap { text-align: center; padding: 72px 24px 8px; }
+.kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 clamp(30px, 5.2vw, 50px)/1.12 ui-serif, Georgia, "Times New Roman", serif;
+  letter-spacing: -.01em; margin: 18px auto 14px; max-width: 17em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.lead { font-size: 20px; color: var(--muted); max-width: 34em; margin: 0 auto 28px; text-wrap: balance; }
+.author { font-size: 20px; font-weight: 600; margin: 0; }
+.affil { color: var(--muted); margin: 4px 0 0; font-size: 15.5px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 30px 0 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
+  background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; font-size: 15.5px;
+  transition: transform .12s ease, background .12s ease; }
+.btn:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
+.btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+section { padding: 56px 0; }
+section.wrap { padding: 56px 24px; }
+h2 { font: 700 29px/1.2 ui-serif, Georgia, serif; text-align: center; margin: 0 0 22px; }
+h3 { font-size: 18px; margin: 30px 0 6px; }
+p { margin: 0 0 16px; }
+.abstract { text-align: justify; hyphens: auto; }
+.grid2 { align-items: start; }
+
+figure { margin: 26px 0; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px; }
+figcaption { font-size: 14.5px; color: var(--muted); margin-top: 10px; text-align: center; }
+figcaption b { color: var(--ink); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid2 figure, .grid3 figure { margin: 0; }
+.zombie { color: var(--accent); font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; }
+.tile .value { font-size: 30px; font-weight: 650; line-height: 1.1; letter-spacing: -.01em; }
+.tile .label { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+.pipeline { display: flex; align-items: stretch; gap: 0; margin: 26px 0 10px; }
+.step { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px;
+  font-size: 14px; line-height: 1.4; color: var(--muted); }
+.step b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.step.out { border-color: var(--accent); background: var(--accent-soft); }
+.arrow { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; }
+
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 8px 0; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+thead tr { border-bottom: 2px solid var(--ink); }
+.note { font-size: 14.5px; color: var(--muted); }
+
+.cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; max-width: 460px; margin: 18px auto 6px; font-size: 14px; }
+.cm div { padding: 12px 10px; border-radius: 10px; text-align: center; }
+.cm .h { color: var(--muted); font-size: 13px; padding: 4px 8px; align-self: center; }
+.cm .c { background: var(--surface); border: 1px solid var(--line); }
+.cm .c b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; }
+.cm .c span { color: var(--muted); font-size: 13px; }
+.cm .hit { border-color: var(--accent); background: var(--accent-soft); }
+
+pre { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 18px 20px; overflow-x: auto;
+  font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 16px 0; position: relative; }
+pre .dim { color: #8f8f9a; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+.copy { position: absolute; top: 10px; right: 10px; font: 600 12px system-ui, sans-serif; color: var(--code-ink);
+  background: #2c2c34; border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.copy:hover { background: var(--accent); }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  text-decoration: none; transition: border-color .12s ease, transform .12s ease; }
+.card:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
+.card b { display: block; margin-bottom: 4px; }
+.card span { font-size: 14.5px; color: var(--muted); line-height: 1.45; display: block; }
+
+.band { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+footer.wrap { text-align: center; color: var(--muted); font-size: 14px; padding: 36px 24px 56px; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  header.wrap { padding-top: 48px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .grid2, .grid3, .cards { grid-template-columns: 1fr; }
+  .pipeline { flex-direction: column; }
+  .arrow { flex-basis: 24px; transform: rotate(90deg); }
+  .abstract { text-align: left; hyphens: manual; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kicker">Tesi di laurea · Università di Bologna · A.A. 2022–2023</div>
+  <h1>Riconoscere in poche ore i <em>job zombie</em> di una farm di calcolo</h1>
+  <p class="lead">Tecniche di Machine Learning e Deep Learning per la previsione di job zombie in sistemi HTC, sui dati della farm dell'INFN-CNAF.</p>
+  <p class="author">Alessio Arcara</p>
+  <p class="affil">Relatore: Prof. Moreno Marzolla · Correlatore: Dott. Stefano Dal Pra (INFN-CNAF)</p>
+  <p class="affil">Corso di laurea in Informatica per il Management</p>
+  <nav class="buttons">
+    <a class="btn" href="tesi.pdf"><svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v14H6V2zm7 1.5V9h5.5L13 3.5zM8 12v2h8v-2H8zm0 4v2h8v-2H8z"/></svg>Tesi (PDF)</a>
+    <a class="btn" href="slides.html"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3V4zm2 2v8h14V6H5zm3 12h8v2H8v-2z"/></svg>Slide</a>
+    <a class="btn" href="https://github.com/alessioarcara/JobFailurePrediction-CNAF"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Codice</a>
+    <a class="btn" href="#citazione"><svg viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.6C7.6 14.7 8.3 13.6 8.4 12H7V7zm7 0h4v4c0 3-1.5 5-4 6l-.8-1.6c1.4-.7 2.1-1.8 2.2-3.4H14V7z"/></svg>BibTeX</a>
+  </nav>
+</header>
+
+<main>
+<section class="wrap" style="padding-top:20px">
+  <figure>
+    <img src="img/ram_utilization.png" alt="Utilizzo della RAM nelle prime 24 ore di un campione di job: in grigio i job, in blu la media, in rosso un job zombie" width="905" height="450">
+    <figcaption>Utilizzo della RAM di un campione di job nelle prime 24 ore, un punto ogni 15 minuti. In rosso un <span class="zombie">job zombie</span>: sale, poi si ferma, e resta lì.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap">
+  <h2>Sommario</h2>
+  <div class="narrow abstract">
+    <p>Il CNAF, il centro nazionale delle tecnologie informatiche e telematiche dell'INFN, gestisce una delle più importanti farm di calcolo in Italia, usata da gruppi di ricerca di fisica delle particelle, astrofisica e altri campi. I job sono accodati e schedulati dal sistema batch HTCondor. Durante l'esecuzione alcune grandezze vengono campionate ogni tre minuti e raccolte in un database, insieme ai dati di accounting dei job terminati.</p>
+    <p>Alcuni job che falliscono sono <b>zombie</b>: smettono di calcolare ma non rilasciano l'host, e occupano risorse inutilmente fino al timeout. Questo lavoro studia se si possono riconoscere presto, dall'evoluzione del loro stato nel tempo, perché rimuoverli nelle fasi iniziali è il modo di risparmiare più risorse.</p>
+    <p>Sono stati proposti e validati due modelli che individuano i job che con buona probabilità diventeranno zombie: circa un job segnalato su due lo è davvero. Le predizioni possono alimentare un filtro o un avviso, per controllare a mano i job sospetti o per stabilire una regola di rimozione.</p>
+  </div>
+  <div class="tiles" style="margin-top:34px">
+    <div class="tile"><div class="value">46 000+</div><div class="label">core nella farm del CNAF</div></div>
+    <div class="tile"><div class="value">960</div><div class="label">host fisici</div></div>
+    <div class="tile"><div class="value">3 min</div><div class="label">tra un campione e il successivo di ogni job</div></div>
+    <div class="tile"><div class="value">1 su 2</div><div class="label">job segnalati che sono davvero zombie</div></div>
+  </div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Il problema</h2>
+  <div class="narrow">
+    <p>Quasi tutti i job finiscono entro un giorno. Qualche migliaio è ancora in esecuzione dopo cinque: tra questi ci sono i job che si fermano solo quando raggiungono il limite di tempo. Un job è etichettato zombie quando fallisce dopo aver superato il limite del suo tipo: 3 giorni per i job grid, 7 per quelli locali.</p>
+  </div>
+  <div class="grid2">
+    <figure>
+      <img src="img/job_duration_days.png" alt="Distribuzione della durata dei job in giorni, in scala logaritmica" width="1500" height="892" loading="lazy">
+      <figcaption><b>Durata dei job in giorni.</b> La scala è logaritmica: la coda a destra è piccola, ma ogni job lì occupa un host per giorni.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/njobs_firsthour_perfiveminutes.png" alt="Job terminati nella prima ora, a intervalli di cinque minuti, con la quota di fallimenti" width="1500" height="892" loading="lazy">
+      <figcaption><b>Job che terminano nella prima ora</b>, a intervalli di cinque minuti. Sopra ogni barra, la percentuale di fallimenti.</figcaption>
+    </figure>
+  </div>
+  <h3 style="text-align:center;margin-top:36px">Che aspetto ha uno zombie</h3>
+  <p class="narrow" style="text-align:center;color:var(--muted)">Le tre grandezze campionate, per lo stesso campione di job. In rosso il job zombie, in blu la media.</p>
+  <div class="grid3">
+    <figure><img src="img/ram_utilization.png" alt="Utilizzo della RAM" width="905" height="450" loading="lazy"><figcaption><b>RAM</b></figcaption></figure>
+    <figure><img src="img/swap_utilization.png" alt="Utilizzo dello swap" width="903" height="450" loading="lazy"><figcaption><b>Swap</b></figcaption></figure>
+    <figure><img src="img/disk_utilization.png" alt="Utilizzo del disco" width="906" height="450" loading="lazy"><figcaption><b>Disco</b></figcaption></figure>
+  </div>
+</div>
+</section>
+
+<section class="wrap">
+  <h2>Metodo</h2>
+  <div class="narrow">
+    <p>Ogni job diventa una serie temporale multivariata: RAM, swap, disco e le altre grandezze campionate, una riga per istante. Il classificatore la osserva per una finestra iniziale e risponde a una sola domanda: questo job diventerà zombie?</p>
+  </div>
+  <div class="pipeline">
+    <div class="step"><b>Farm HTCondor</b>Un campione di ogni job ogni 3 minuti</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Database</b>Stato dei job in esecuzione e accounting di quelli terminati</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Preparazione</b>Etichetta, pulizia, undersampling, media su 15 minuti</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Modello</b>XGBoost, oppure una rete: FCN, ResNet, CNN-GRU, Transformer</div>
+    <div class="arrow">→</div>
+    <div class="step out"><b>Zombie?</b>Un avviso, o un controllo manuale</div>
+  </div>
+  <div class="grid2" style="margin-top:30px">
+    <div>
+      <h3>Esperimento 1: la prima ora</h3>
+      <p>Job del gruppo ATLAS di settembre 2021. Addestramento sui primi quindici giorni, test sui secondi. Il modello è XGBoost sulle serie della prima ora messe in colonna.</p>
+    </div>
+    <div>
+      <h3>Esperimento 2: le prime 24 ore</h3>
+      <p>Job di tutti i gruppi, 2023. Le serie sono mediate su 15 minuti, 96 passi per job, e date sia a XGBoost sia a reti neurali per serie temporali.</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <figure>
+      <img src="img/tsne_sep2021.png" alt="Proiezione t-SNE dei job di settembre 2021: in blu i normali, in rosso gli zombie" width="1062" height="844" loading="lazy">
+      <figcaption><b>t-SNE dei job di settembre 2021.</b> Gli <span class="zombie">zombie</span> non sono sparsi a caso: si raccolgono in poche zone.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/tsne_zombiejobs.png" alt="Proiezione t-SNE dei soli job zombie del 2021, colorati per coda" width="824" height="442" loading="lazy">
+      <figcaption><b>t-SNE dei soli zombie del 2021</b>, colorati per coda. Su questi job è stato addestrato un autoencoder variazionale (TimeVAE) per generarne di sintetici.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Risultati</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Finestra</th><th>Job</th><th>Periodo di test</th><th>Modello</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr></thead>
+    <tbody>
+      <tr><td>Prima ora</td><td>ATLAS</td><td>16–30 settembre 2021</td><td>XGBoost</td><td class="num">0,72</td><td class="num">0,53</td><td class="num">0,80</td></tr>
+      <tr><td>Prime 24 ore</td><td>Tutti i gruppi</td><td>13–31 marzo 2023</td><td>XGBoost</td><td class="num">0,57</td><td class="num">0,42</td><td class="num">0,74</td></tr>
+      <tr><td>Prime 24 ore</td><td>Tutti i gruppi</td><td>13–31 marzo 2023</td><td>Transformer</td><td class="num">0,42</td><td class="num">0,55</td><td class="num">0,73</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Precision e recall sono quelle della classe zombie; F1 è la media sulle due classi. I numeri sono quelli del capitolo 4 della tesi.</p>
+
+  <div class="grid2" style="align-items:center;margin-top:26px">
+    <div>
+      <h3 style="margin-top:0">La prima ora, job per job</h3>
+      <p>Sui job ATLAS del 16–30 settembre 2021 il modello segnala 976 job: 704 sono zombie veri, 272 falsi allarmi su quasi 87 000 job normali. Ne perde 612.</p>
+      <p>Osservare un job per un giorno invece che per un'ora non ha reso la previsione più precisa.</p>
+    </div>
+    <div>
+      <div class="cm">
+        <div></div><div class="h">Predetto normale</div><div class="h">Predetto zombie</div>
+        <div class="h">Normale</div><div class="c"><b>86 719</b><span>corretti</span></div><div class="c"><b>272</b><span>falsi allarmi</span></div>
+        <div class="h">Zombie</div><div class="c"><b>612</b><span>persi</span></div><div class="c hit"><b>704</b><span>individuati</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="wrap">
+  <h2>Provalo</h2>
+  <div class="narrow">
+    <p>Il prototipo legge una cartella di snapshot del sistema batch, tiene i job che ha visto dall'inizio per un'ora intera e chiede al classificatore della prima ora quali diventeranno zombie. La repository contiene un'ora e mezza di snapshot anonimizzati: è l'unica parte che gira senza accesso al CNAF.</p>
+<pre><button class="copy" data-copy="git clone https://github.com/alessioarcara/JobFailurePrediction-CNAF && cd JobFailurePrediction-CNAF && uv run predict-zombies models/zombie_xgboost_first_hour.joblib data/sample/snapshots">Copia</button><span class="dim">$</span> git clone https://github.com/alessioarcara/JobFailurePrediction-CNAF
+<span class="dim">$</span> cd JobFailurePrediction-CNAF
+<span class="dim">$</span> uv run predict-zombies models/zombie_xgboost_first_hour.joblib data/sample/snapshots
+<span class="dim">*** reading 33 snapshots from data/sample/snapshots ***
+*** predicting 1168 running jobs ***
+*** 0 flagged as zombie, predictions saved to predictions.txt ***</span></pre>
+    <p class="note">I dati appartengono all'INFN-CNAF e non sono distribuiti: i notebook conservano gli output dell'ultima esecuzione, ma non si possono rieseguire senza il database.</p>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:0">
+  <h2>Da dove partire</h2>
+  <div class="cards">
+    <a class="card" href="slides.html"><b>5 minuti</b><span>Le slide della presentazione al CNAF.</span></a>
+    <a class="card" href="https://github.com/alessioarcara/JobFailurePrediction-CNAF"><b>15 minuti</b><span>Il notebook 02 nella repository: l'esperimento della prima ora, dall'inizio ai risultati.</span></a>
+    <a class="card" href="tesi.pdf"><b>Un'ora</b><span>I capitoli 2, 3 e 4 della tesi: i dati, i metodi, gli esperimenti.</span></a>
+  </div>
+</section>
+
+<section class="wrap" id="citazione">
+  <h2>Citazione</h2>
+  <div class="narrow">
+<pre><button class="copy" data-copy-target="bib">Copia</button><span id="bib">@thesis{arcara2023zombie,
+  author  = {Arcara, Alessio},
+  title   = {Sperimentazione di tecniche di Machine Learning e Deep Learning
+             per la previsione di Job Zombie in sistemi HTC},
+  type    = {Tesi di laurea},
+  school  = {Alma Mater Studiorum - Università di Bologna},
+  year    = {2023},
+  note    = {Relatore: Moreno Marzolla. Correlatore: Stefano Dal Pra}
+}</span></pre>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  Lavoro svolto durante il tirocinio presso l'INFN-CNAF di Bologna.<br>
+  <a href="https://github.com/alessioarcara/JobFailurePrediction-CNAF">github.com/alessioarcara/JobFailurePrediction-CNAF</a>
+</footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.dataset.copy || document.getElementById(b.dataset.copyTarget).textContent;
+    navigator.clipboard.writeText(t).then(function () {
+      b.textContent = 'Copiato'; setTimeout(function () { b.textContent = 'Copia'; }, 1400);
+    });
+  });
+});
+</script>
+</body>
+</html>

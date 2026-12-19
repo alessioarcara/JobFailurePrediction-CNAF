@@ -7,7 +7,7 @@
 Bachelor's thesis in Computer Science for Management · University of Bologna · A.Y. 2022–2023\
 Alessio Arcara · Supervisor: Prof. Moreno Marzolla · Co-supervisor: Dr. Stefano Dal Pra (INFN-CNAF)
 
-[**Thesis** (PDF, Italian)](thesis/main.pdf) · [**Slides**](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) · [**Notebooks**](notebooks/README.md) · [**Try the demo**](#try-it)
+[**Project page**](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) · [**Thesis** (PDF, Italian)](thesis/main.pdf) · [**Slides**](https://alessioarcara.github.io/JobFailurePrediction-CNAF/slides.html) · [**Notebooks**](notebooks/README.md) · [**Try the demo**](#try-it)
 
 <img src="thesis/images/ram_utilization.png" alt="RAM usage over the first 24 hours of a sample of jobs" width="760"/>
 
@@ -79,7 +79,8 @@ other two cannot be found in the repository (see [Limits](#limits)).</sub>
 
 | If you have | Open |
 | --- | --- |
-| 5 minutes | The [slides](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) |
+| 2 minutes | The [project page](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) (Italian) |
+| 5 minutes | The [slides](https://alessioarcara.github.io/JobFailurePrediction-CNAF/slides.html) |
 | 15 minutes | [Notebook 02](notebooks/02_zombie_prediction_first_hour.ipynb): the first-hour experiment, start to finish, with its results |
 | An hour | Chapters 2 to 4 of the [thesis](thesis/main.pdf), with the [notebooks](notebooks/README.md) next to it |
 | A terminal | The [demo](#try-it) below: it runs on your machine in a minute |
@@ -114,6 +115,7 @@ docs/          The database schema and the notes of the internship (Italian)
 assets/        Figures of this README
 thesis/        LaTeX source and PDF of the thesis (Italian)
 slides/        Quarto source and PDF of the presentation
+site/          The project page, published on GitHub Pages by scripts/publish_site.sh
 ```
 
 ## Installation
