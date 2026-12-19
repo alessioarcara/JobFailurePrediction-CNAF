@@ -35,8 +35,10 @@ The work has two parts, both in this repository:
 ## Results
 
 A job is labelled zombie when it failed after running longer than the limit of its type: 3 days
-for grid jobs, 6 for local ones. Precision and recall are those of the zombie class; F1 is the
+for grid jobs, 7 for local ones (the code labels local jobs once they enter their seventh day). Precision and recall are those of the zombie class; F1 is the
 mean over the two classes. The numbers are those of chapter 4 and of the conclusions of the thesis.
+The first row can be read in the outputs of notebook 02; the other two cannot be found in the
+repository (see [Limits](#limits)).
 
 | Input | Jobs | Test period | Model | Precision | Recall | F1 |
 | --- | --- | --- | --- | :---: | :---: | :---: |
@@ -131,6 +133,16 @@ jobs that started in that window. Users and worker nodes are replaced by pseudon
 - The notebooks are a record of the experiments, not a pipeline: they were run cell by cell over
   several months, and the older ones call earlier versions of the helpers in `jobzombie`. They
   were tidied without being run again.
+- **The thesis is the reference for the 24-hour results.** The final configuration was never
+  committed. Notebook 04 holds an earlier one: a Transformer with 2 heads, 2 blocks and 32 units
+  where the thesis reports 4 heads, 1 block and 96 units, GRU layers where the thesis says LSTM,
+  and a test set of 21–28 April 2023 where the thesis uses a holdout of 13–31 March. Its saved
+  outputs therefore differ from the tables of the thesis.
+- The code that ran the dummy classifier and the nested cross-validation behind the t-tests is
+  not here: notebook 05 only holds the five F1 scores of September 2021, typed in.
+- The LaTeX source does not compile as it is: four figures it includes (`nested_cv`,
+  `periodical_retraining`, `sep2021_feature_importances`, `sep2021_reconstruction_error`) were
+  never committed. The PDF is complete.
 - Nothing can be retrained without the database.
 - Only the first-hour XGBoost classifier is saved. The 24-hour models of the thesis are not.
 - Notebook 01 uses RAPIDS (`cudf`) to count the words in the job names, which the `notebooks`

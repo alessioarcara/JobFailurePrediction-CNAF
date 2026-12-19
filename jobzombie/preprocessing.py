@@ -18,7 +18,7 @@ class Preprocessor:
     """Etichetta i job, li ripulisce, bilancia le classi e porta ogni serie a 96 passi.
 
     Un job è zombie (``too_much_time``) se è fallito dopo aver superato il limite del suo tipo:
-    3 giorni per i job grid, 6 per quelli local. Le serie, campionate ogni 3 minuti, sono mediate
+    oltre 3 giorni per i job grid, oltre 6 (cioè nel settimo giorno) per quelli local. Le serie, campionate ogni 3 minuti, sono mediate
     su ``window_size`` campioni, poi riempite di zeri o troncate a 96 passi (24 ore a 15 minuti).
     """
 

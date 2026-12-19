@@ -17,6 +17,23 @@ stati scritti con versioni precedenti di quelle funzioni, quindi due chiamate
 (`util.preprocess_text`, `eval_model(..., thr=...)`) non esistono più. Dopo il riordino i notebook
 non sono stati rieseguiti: manca l'accesso al database.
 
+## Differenze rispetto alla tesi
+
+Per i risultati fa fede il PDF della tesi. I notebook sono lo stato del lavoro al momento
+dell'ultimo commit, che non è la configurazione finale.
+
+- **Prima ora** (notebook 02): corrisponde. L'output di XGBoost su ATLAS dà precisione 0.72,
+  recall 0.53 e F1 0.80, come nel capitolo 4.
+- **Prime 24 ore** (notebook 04): non corrisponde. Il Transformer ha 2 teste, 2 blocchi e 32 unità,
+  mentre la tesi riporta 4 teste, 1 blocco e 96 unità; la rete ricorrente usa GRU, mentre la tesi
+  parla di LSTM; il test set è il 21–28 aprile 2023, mentre la tesi usa un holdout sul 13–31 marzo.
+  Gli output salvati sono quindi diversi dalle tabelle della tesi.
+- **t-test** (notebook 05): ci sono solo i cinque F1 di settembre 2021, scritti a mano. Il codice
+  del classificatore dummy e della nested cross-validation non è nella repository, e manca il
+  confronto sul 2023.
+- **Etichetta zombie**: la tesi indica 7 giorni per i job local; il codice li etichetta quando
+  entrano nel settimo giorno, cioè oltre i 6 giorni di esecuzione.
+
 ## archive/
 
 Bozze e prove, conservate per completezza: non servono per seguire la tesi.
