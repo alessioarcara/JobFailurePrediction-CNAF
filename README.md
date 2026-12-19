@@ -27,6 +27,8 @@ days later. Removing one early frees the most resources a single removal can fre
 asks whether a zombie can be recognised from how its resource usage evolves in its first hour,
 or its first day.
 
+<img src="assets/zombie_timeline.svg" alt="Timeline of a zombie grid job: the classifier raises the alert after one hour, the remaining 71 hours before the 3-day timeout are wasted" width="760"/>
+
 ## The story in three steps
 
 ### 1. Zombies exist, and they are rare
