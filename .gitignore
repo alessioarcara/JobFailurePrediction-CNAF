@@ -522,3 +522,12 @@ poetry.toml
 
 # LSP config files
 pyrightconfig.json
+
+### This repository ###
+# Data downloaded from the CNAF database; only the anonymised sample is tracked
+data/*
+!data/sample/
+# Figures saved by the notebooks, and the output of the predictor
+notebooks/*.pdf
+notebooks/images/
+predictions.txt

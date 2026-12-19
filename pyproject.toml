@@ -1,0 +1,47 @@
+[project]
+name = "jobzombie"
+version = "1.0.0"
+description = "Machine learning and deep learning to predict zombie jobs in the HTCondor farm of INFN-CNAF (bachelor's thesis, University of Bologna, 2023)"
+readme = "README.md"
+authors = [{ name = "Alessio Arcara" }]
+# Il classificatore salvato è un pickle di scikit-learn 1.0.2, che non ha wheel oltre Python 3.10.
+requires-python = ">=3.9,<3.11"
+dependencies = [
+    "joblib",
+    "matplotlib",
+    "numpy<1.24",
+    "pandas>=1.5,<2",
+    "psycopg2-binary",
+    "pyarrow",
+    "scikit-learn==1.0.2",
+    "scipy",
+    "seaborn",
+    "sqlalchemy<2",
+    "xgboost>=1.7,<2",
+]
+
+[project.optional-dependencies]
+# Ciò che i notebook importano oltre al pacchetto. Il notebook 01 usa anche RAPIDS (cudf),
+# che si installa a parte: https://docs.rapids.ai/install
+notebooks = [
+    "dask[distributed]",
+    "ipython-sql",
+    "jupyterlab",
+    "keras-cv",
+    "nltk",
+    "pillow",
+    "polars",
+    "prettytable",
+    "pyod",
+    "SciencePlots",
+    "statsmodels",
+    "tensorflow==2.11.*",
+    "wordcloud",
+]
+
+[project.scripts]
+predict-zombies = "jobzombie.predictor:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
