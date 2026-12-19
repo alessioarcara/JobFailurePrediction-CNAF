@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Pubblica la pagina di progetto sul branch gh-pages: site/ diventa la radice del sito,
-# con accanto la tesi (tesi.pdf) e le slide (slides.html).
+# con accanto la tesi (tesi.pdf), le slide della discussione (slide.pdf) e quelle del
+# tirocinio (slides.html).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -13,6 +14,7 @@ rm -rf "$worktree/img"
 cp -r site/index.html site/img "$worktree/"
 cp thesis/main.pdf "$worktree/tesi.pdf"
 cp slides/slides.html "$worktree/slides.html"
+cp slides/discussione_tesi.pdf "$worktree/slide.pdf"
 
 git -C "$worktree" add -A
 if git -C "$worktree" diff --cached --quiet; then
