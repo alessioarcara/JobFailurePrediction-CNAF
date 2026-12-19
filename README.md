@@ -7,7 +7,7 @@
 Bachelor's thesis in Computer Science for Management · University of Bologna · A.Y. 2022–2023\
 Alessio Arcara · Supervisor: Prof. Moreno Marzolla · Co-supervisor: Dr. Stefano Dal Pra (INFN-CNAF)
 
-[**Thesis** (PDF, Italian)](thesis/tesi-ARCARA-MM.pdf) · [**Slides**](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) · [**Notebooks**](notebooks/README.md) · [**Try the demo**](#try-it)
+[**Thesis** (PDF, Italian)](thesis/main.pdf) · [**Slides**](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) · [**Notebooks**](notebooks/README.md) · [**Try the demo**](#try-it)
 
 <img src="thesis/images/ram_utilization.png" alt="RAM usage over the first 24 hours of a sample of jobs" width="760"/>
 
@@ -81,7 +81,7 @@ other two cannot be found in the repository (see [Limits](#limits)).</sub>
 | --- | --- |
 | 5 minutes | The [slides](https://alessioarcara.github.io/JobFailurePrediction-CNAF/) |
 | 15 minutes | [Notebook 02](notebooks/02_zombie_prediction_first_hour.ipynb): the first-hour experiment, start to finish, with its results |
-| An hour | Chapters 2 to 4 of the [thesis](thesis/tesi-ARCARA-MM.pdf), with the [notebooks](notebooks/README.md) next to it |
+| An hour | Chapters 2 to 4 of the [thesis](thesis/main.pdf), with the [notebooks](notebooks/README.md) next to it |
 | A terminal | The [demo](#try-it) below: it runs on your machine in a minute |
 | A question about the data | [docs/database.md](docs/database.md): tables, columns and the snapshot format |
 
